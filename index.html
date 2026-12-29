@@ -270,6 +270,8 @@ button { font: inherit; cursor: pointer; }
 .tk-city { font-family: var(--font-display); font-weight: 700; font-size: 30px; line-height: 1; text-transform: uppercase; letter-spacing: .01em; margin-bottom: 6px; overflow-wrap: anywhere; }
 .tk-v { font-family: var(--font-mono); font-weight: 700; font-size: 15px; margin-bottom: 6px; }
 .place ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.place li.has-det { flex: 1 1 100%; min-width: 0; }
+.place .det { margin: 6px 0 4px; padding: 1px 0 1px 10px; border-left: 3px solid var(--c); font-size: 13px; line-height: 1.45; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
 .place .chip { color: var(--ink); background: color-mix(in srgb, var(--c) 20%, transparent); }
 .tk-stays { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--paper-line); }
 .tk-stays .stay { border-left: 4px solid var(--c); padding-left: 8px; min-width: 0; overflow-wrap: anywhere; }
@@ -315,6 +317,7 @@ app-switcher { color: var(--fg); --app-switcher-hover-bg: var(--hover); --app-sw
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .field > label, .lbl { font-family: var(--font-mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .help { font-size: 12px; color: var(--muted); }
+textarea { font: inherit; font-size: 15px; line-height: 1.4; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fffdf7; color: var(--ink); width: 100%; min-width: 0; min-height: 64px; resize: vertical; }
 input[type="text"], input[type="date"], input[type="password"], select { font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fffdf7; color: var(--ink); width: 100%; min-width: 0; min-height: 40px; }
 .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
 .swatches button { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; background: var(--c); }
@@ -329,7 +332,7 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
 .stop-edit .field { gap: 5px; }
 .stop-edit .rm { position: absolute; top: -13px; right: 10px; border: 1px solid var(--paper-line); background: var(--paper); color: var(--ink-muted); width: 26px; height: 26px; border-radius: 50%; font-size: 16px; line-height: 1; display: grid; place-items: center; padding: 0; }
 .stop-edit .rm:hover { color: #b3261e; border-color: #b3261e; }
-.stop-edit .f-mode { grid-column: 1 / -1; }
+.stop-edit .f-mode, .stop-edit .f-det { grid-column: 1 / -1; }
 .stop-edit .f-tent { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; cursor: pointer; }
 .stop-edit .f-tent input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); flex: 0 0 auto; }
 .stop-edit .f-tent .sw { width: 34px; height: 12px; border-radius: 999px; flex: 0 0 auto; background: repeating-linear-gradient(-45deg, var(--c) 0 4px, color-mix(in srgb, var(--c) 28%, transparent) 4px 8px); box-shadow: inset 0 0 0 1.5px var(--c); }
@@ -369,7 +372,7 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
   .hdr-actions { flex: 1 1 100%; }
   #addBtn { flex: 1; }
   .flap { --fw: clamp(20px, 7.4vw, 30px); }
-  input[type="text"], input[type="date"], input[type="password"], select { font-size: 16px; }  /* stops iOS zooming on focus */
+  input[type="text"], input[type="date"], input[type="password"], select, textarea { font-size: 16px; }  /* stops iOS zooming on focus */
   .chart-bar { padding: 10px 12px; }
   .board-strip .hint2 { display: none; }
   .filters { padding: 8px 12px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -693,6 +696,7 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
     boat:  { label: "Boat", d: "M20 21c-1.39 0-2.78-.47-4-1.32-2.44 1.71-5.56 1.71-8 0C6.78 20.53 5.39 21 4 21H2v2h2c1.38 0 2.74-.35 4-.99a8.75 8.75 0 0 0 8 0c1.26.65 2.62.99 4 .99h2v-2h-2zM3.95 19H4c1.6 0 3.02-.88 4-2 .98 1.12 2.4 2 4 2s3.02-.88 4-2c.98 1.12 2.4 2 4 2h.05l1.89-6.68c.08-.26.06-.54-.06-.78s-.34-.42-.6-.5L20 10.62V6c0-1.1-.9-2-2-2h-3V1H9v3H6c-1.1 0-2 .9-2 2v4.62l-1.29.42a1.007 1.007 0 0 0-.66 1.28L3.95 19zM6 6h12v3.97L12 8 6 9.97V6z" },
   };
   const DEFAULT_MODE = "plane";
+  const NOTES_MAX = 400;
   function modeSvg(k, size) {
     const md = MODES[k], sz = size || 18;
     const inner = md ? `<path d="${md.d}"${md.rot ? ` transform="rotate(${md.rot} 12 12)"` : ""}/>`
@@ -1107,7 +1111,7 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
       if (!byCountry.has(key)) { byCountry.set(key, []); label.set(key, s.country.trim()); }
       const arr = byCountry.get(key);
       let who = arr.find((x) => x.p === p);
-      if (!who) arr.push(who = { p, city: s.city, tentative: !!s.tentative, hotels: [], cars: [] });
+      if (!who) arr.push(who = { p, city: s.city, tentative: !!s.tentative, notes: s.notes, hotels: [], cars: [] });
       for (const h of s.hotels) if (bookedOn(h, s, pday)) who.hotels.push([h, s]);
       // a car picked up at one stop can still be in use at the next
       for (const o of p.stops) if (o.car && (o === s || !present(o, pday)) && bookedOn(o.car, o, pday) && !who.cars.some(([c]) => c === o.car)) who.cars.push([o.car, o]);
@@ -1128,11 +1132,13 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
       const main = el("div", "tk-main");
       main.append(el("div", "tk-k", "Destination"), el("div", "tk-city", country), el("div", "tk-k", "Passengers"));
       const ul = el("ul");
-      for (const { p, city, tentative } of ps) {
+      for (const { p, city, tentative, notes } of ps) {
         const li = el("li"); const c = el("span", "chip", p.name); c.style.setProperty("--c", p.color);
         if (city) c.append(el("small", null, city));
         if (tentative) c.append(el("small", "tent-tag", "tentative"));
-        li.append(c); ul.append(li);
+        li.append(c);
+        if (notes) { li.className = "has-det"; const d = el("div", "det", notes); d.style.setProperty("--c", p.color); li.append(d); }
+        ul.append(li);
       }
       main.append(ul);
       for (const [title, k] of [["Hotels", "hotels"], ["Car rental", "cars"]]) {
@@ -1333,6 +1339,7 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
       `<div class="field"><label for="ss${i}">From</label><input type="date" id="ss${i}" class="s-start"></div>` +
       `<div class="field"><label for="se${i}">To</label><input type="date" id="se${i}"></div>` +
       `<div class="field f-mode"><span class="lbl-s" id="sml${i}">Then on to the next stop by</span><div class="modes" role="radiogroup" aria-labelledby="sml${i}"></div></div>` +
+      `<div class="field f-det"><label for="sd${i}">Flights and notes (optional)</label><textarea id="sd${i}" class="s-notes" rows="2" maxlength="${NOTES_MAX}" placeholder="e.g. Landing Mar 1 at 7:50am on SQ724" aria-describedby="sdh${i}"></textarea><span class="help" id="sdh${i}">Everyone who can open this board sees this. Leave out booking codes.</span></div>` +
       `<label class="f-tent" for="st${i}"><input type="checkbox" id="st${i}" class="s-tent"><span class="sw" aria-hidden="true"></span><span class="t">Tentative<small>Not booked yet. Shows as striped on the board.</small></span></label>` +
       `<details class="f-adv"><summary>Advanced options<small class="adv-sum"></small></summary>` +
         `<span class="help">All optional. Leave the dates blank if a booking covers the whole stop. Anyone who can open this board can see these details.</span>` +
@@ -1341,6 +1348,7 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
       `<button type="button" class="rm" aria-label="Remove stop">×</button>`;
     row.querySelector(`#sp${i}`).value = s.country || "";
     row.querySelector(`#st${i}`).checked = !!s.tentative;
+    row.querySelector(`#sd${i}`).value = s.notes || "";
     // travel mode: all choices shown at once as badges, same glyphs as the board
     const mbox = row.querySelector(".modes");
     row.dataset.mode = s.mode || DEFAULT_MODE;
@@ -1432,7 +1440,8 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
       const [st, en] = row.querySelectorAll('input[type="date"]');
       const start = st.value, end = en.value;
       const noBookings = [...row.querySelectorAll(".booking")].every(isBlank);
-      if (!city && !country && !start && !end && noBookings) continue;
+      const notes = row.querySelector(".s-notes").value.trim().slice(0, NOTES_MAX);
+      if (!city && !country && !start && !end && !notes && noBookings) continue;
       const where = city || country || "this stop";
       if (!country) return $("fErr").textContent = `Add a country or state for ${where}.`;
       if ((start && !end) || (!start && end)) return $("fErr").textContent = `Add both dates for ${where}, or leave both blank.`;
@@ -1443,6 +1452,7 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
       if (tentative) stop.tentative = true;
       if (bk.hotels.length) stop.hotels = bk.hotels;
       if (bk.car) stop.car = bk.car;
+      if (notes) stop.notes = notes;
       stops.push(stop);
     }
     if (!stops.length) return $("fErr").textContent = "Add at least one stop.";
@@ -1560,7 +1570,8 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
       const ok = isDate(s.start) && isDate(s.end) && s.end >= s.start;
       const mode = MODES[s.mode] || s.mode === "other" ? s.mode : DEFAULT_MODE;
       return { city, country: country.slice(0, 40), start: ok ? s.start : "", end: ok ? s.end : "", mode, tentative: s.tentative === true,
-               hotels: (Array.isArray(s.hotels) ? s.hotels : []).map(parseBooking).filter(Boolean), car: parseBooking(s.car) };
+               hotels: (Array.isArray(s.hotels) ? s.hotels : []).map(parseBooking).filter(Boolean), car: parseBooking(s.car),
+               notes: typeof s.notes === "string" ? s.notes.trim().slice(0, NOTES_MAX) : "" };
     }
     // ---------- projects ----------
     function parseProject(d) {
