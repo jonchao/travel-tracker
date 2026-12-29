@@ -209,23 +209,40 @@ button { font: inherit; cursor: pointer; }
 .edit { flex: 0 0 auto; border: 0; background: transparent; color: var(--muted); width: 30px; height: 30px; border-radius: 6px; display: grid; place-items: center; }
 .edit:hover { background: var(--tile); color: var(--fg); }
 
-.stop { height: 32px; }
+.stop { height: 36px; }
 .stops-wrap { position: relative; }
 .links { position: absolute; top: 0; left: var(--name-w); z-index: 2; pointer-events: none; overflow: visible; }
 .links path { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-dasharray: 0.5 4.5; stroke-linecap: round; }
 .links circle { fill: var(--panel); stroke: var(--c); stroke-width: 2; }
-.links .mode circle { fill: var(--c); stroke: var(--panel); stroke-width: 2; }
-.links .mode path { fill: var(--panel); stroke: none; stroke-dasharray: none; }
+/* round markers over the bars: transport between stops, hotel check-ins; details on hover, focus or tap */
+.marks { position: absolute; top: 0; left: var(--name-w); z-index: 2; pointer-events: none; }
+.mark { position: absolute; transform: translate(-50%, -50%); width: 22px; height: 22px; padding: 0; border: 2px solid var(--panel); border-radius: 50%; background: var(--c); color: var(--panel); display: grid; place-items: center; pointer-events: auto; transition: opacity .15s; }
+.mark.hotel { width: 20px; height: 20px; }
+.mark:hover, .mark[aria-describedby] { box-shadow: 0 0 0 2px var(--c); }
+.mark.dim { opacity: .3; }
+.tip { position: fixed; z-index: 45; width: min(300px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow-y: auto; border-radius: 10px; background: var(--paper); box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+.tip .tk-band { padding: 7px 14px; font-size: 10px; }
+.tip .tk-k { letter-spacing: .08em; }
+.tip .tip-b { padding: 12px 14px; }
+.tip .tip-b + .tip-b { border-top: 1px dashed var(--paper-line); }
+.tip .tip-t { font-family: var(--font-display); font-weight: 700; font-size: 24px; line-height: 1.05; text-transform: uppercase; overflow-wrap: anywhere; }
+.tip .tip-s { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+.tip .tip-g { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; margin-top: 12px; }
+.tip .tip-g > .wide { grid-column: 1 / -1; }
+.tip .tip-v { font-size: 14px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; white-space: pre-line; }
+.tip .tip-v small { display: block; font-size: 12px; font-weight: 400; color: var(--ink-muted); }
+.tip .wide .tip-v { font-weight: 400; }
+.tip .tip-n { margin: 12px 0 0; font-size: 12px; color: var(--ink-muted); }
 .stop .name { padding-left: 30px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
 .stop .name .city { color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; min-width: 0; }
 .stop .name .ctry { color: var(--muted); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; min-width: 0; }
 .stop .name small.tbd { color: var(--amber); font-size: 10px; margin-left: auto; white-space: nowrap; letter-spacing: .1em; }
-.lane { position: absolute; top: 8px; height: 16px; left: 2px; right: 2px; border-radius: 999px; background: color-mix(in srgb, var(--c) calc(var(--track-a) * 100%), transparent); }
-.bar { position: absolute; top: 8px; height: 16px; border-radius: 999px; background: var(--c); transition: opacity .15s; }
+.lane { position: absolute; top: 10px; height: 16px; left: 2px; right: 2px; border-radius: 999px; background: color-mix(in srgb, var(--c) calc(var(--track-a) * 100%), transparent); }
+.bar { position: absolute; top: 10px; height: 16px; border-radius: 999px; background: var(--c); transition: opacity .15s; }
 /* tentative: diagonal stripes in the party colour, outlined so the shape still reads */
 .bar.tent { background: repeating-linear-gradient(-45deg, var(--c) 0 4px, color-mix(in srgb, var(--c) 28%, transparent) 4px 8px); box-shadow: inset 0 0 0 1.5px var(--c); }
 .chip .tent-tag { font-weight: 400; font-style: italic; opacity: .8; }
-.bar-lbl { position: absolute; top: 8px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); white-space: nowrap; pointer-events: none; transition: opacity .15s; }
+.bar-lbl { position: absolute; top: 10px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); white-space: nowrap; pointer-events: none; transition: opacity .15s; }
 .stop.dim .bar { opacity: .22; }
 .stop.dim .bar-lbl { opacity: 0; }
 
@@ -282,7 +299,7 @@ button { font: inherit; cursor: pointer; }
 /* ---------- boarding-pass band (lock, dialogs) ---------- */
 .tk-band { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 18px; background: var(--ink); color: var(--paper); font-family: var(--font-mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; }
 .tk-band .l { display: inline-flex; align-items: center; gap: 8px; }
-.tk-band .r { color: var(--amber); }
+.tk-band .r { color: var(--amber-bg); }
 
 /* ---------- boot (shown until we know whether a passcode is needed) ---------- */
 .boot { min-height: calc(100vh - 88px); display: grid; place-items: center; }
@@ -318,7 +335,7 @@ app-switcher { color: var(--fg); --app-switcher-hover-bg: var(--hover); --app-sw
 .field > label, .lbl { font-family: var(--font-mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .help { font-size: 12px; color: var(--muted); }
 textarea { font: inherit; font-size: 15px; line-height: 1.4; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fffdf7; color: var(--ink); width: 100%; min-width: 0; min-height: 64px; resize: vertical; }
-input[type="text"], input[type="date"], input[type="password"], select { font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fffdf7; color: var(--ink); width: 100%; min-width: 0; min-height: 40px; }
+input[type="text"], input[type="date"], input[type="time"], input[type="password"], select { font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fffdf7; color: var(--ink); width: 100%; min-width: 0; min-height: 40px; }
 .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
 .swatches button { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; background: var(--c); }
 .swatches button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--c); }
@@ -343,12 +360,13 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
 .f-adv summary small { font-size: 12px; font-weight: 400; color: var(--ink-muted); margin-left: 6px; }
 .f-adv .help { display: block; margin: 2px 0 12px; }
 .bookings { display: flex; flex-direction: column; gap: 16px; }
-.booking { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
-.booking .bk-h { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; font-weight: 700; font-size: 14px; color: var(--ink); }
-.booking .bk-h .btn { padding-block: 4px; font-size: 12px; }
+.booking, .leg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.booking .bk-h, .leg .bk-h { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; font-weight: 700; font-size: 14px; color: var(--ink); }
+.booking .bk-h .btn, .leg .bk-h .btn { padding-block: 4px; font-size: 12px; }
 .booking .wide { grid-column: 1 / -1; }
 .add-hotel { margin: 6px 0 14px; }
-.f-adv .cars { border-top: 1px dashed var(--paper-line); padding-top: 10px; }
+.f-adv .leg { margin-bottom: 16px; }
+.f-adv .hotels, .f-adv .cars { border-top: 1px dashed var(--paper-line); padding-top: 10px; }
 .modes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; max-width: 360px; }
 .mbtn { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; border: 0; background: transparent; padding: 2px 0; color: var(--ink-muted); font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; border-radius: 6px; }
 .mbtn .b { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--paper-line); background: #fffdf7; color: var(--ink-muted); transition: background .12s, color .12s; }
@@ -372,7 +390,7 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
   .hdr-actions { flex: 1 1 100%; }
   #addBtn { flex: 1; }
   .flap { --fw: clamp(20px, 7.4vw, 30px); }
-  input[type="text"], input[type="date"], input[type="password"], select, textarea { font-size: 16px; }  /* stops iOS zooming on focus */
+  input[type="text"], input[type="date"], input[type="time"], input[type="password"], select, textarea { font-size: 16px; }  /* stops iOS zooming on focus */
   .chart-bar { padding: 10px 12px; }
   .board-strip .hint2 { display: none; }
   .filters { padding: 8px 12px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -491,6 +509,9 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
 <datalist id="cityList"></datalist>
 <datalist id="placeList"></datalist>
 
+<!-- details card for the round markers on the board -->
+<div class="tip paper" id="tip" role="tooltip" hidden></div>
+
 <!-- travel dialog -->
 <div class="scrim" id="scrim" hidden>
   <form class="modal paper" id="form" novalidate>
@@ -502,7 +523,7 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
         <select id="fParty"></select>
         <span class="help">Pick your party to update it, or start a new one.</span>
       </div>
-      <div class="field" id="nameField">
+      <div class="field">
         <label for="fName">Who's traveling</label>
         <input id="fName" type="text" autocomplete="off" placeholder="e.g. Laura &amp; Robbie" maxlength="60">
       </div>
@@ -697,6 +718,18 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
   };
   const DEFAULT_MODE = "plane";
   const NOTES_MAX = 400;
+  const BED = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 13c1.66 0 3-1.34 3-3S8.66 7 7 7s-3 1.34-3 3 1.34 3 3 3zm12-6h-8v7H3V5H1v15h2v-3h18v3h2v-9c0-2.21-1.79-4-4-4z"/></svg>';
+  // Details of the trip onward from a stop. Each field is [label, placeholder]; a mode only asks for the ones listed.
+  const LEG_MAX = { carrier: 60, number: 40, from: 60, to: 60, depart: 5, arrive: 5, gate: 40, via: 80 };
+  const TIMES = { depart: ["Departure time", ""], arrive: ["Arrival time", ""] };
+  const LEGS = {
+    plane: { title: "Flight", carrier: ["Airline", "e.g. Thai Airways"], number: ["Flight number", "e.g. TG 642"], from: ["Departure airport", "e.g. BKK"], to: ["Arrival airport", "e.g. NRT"], ...TIMES, gate: ["Departure terminal", "e.g. 1"], via: ["Layover", "e.g. HKG, 2h"] },
+    train: { title: "Train", carrier: ["Operator", "e.g. JR"], number: ["Train number", "e.g. Nozomi 21"], from: ["Departure station", ""], to: ["Arrival station", ""], ...TIMES, gate: ["Platform", ""], via: ["Change at", ""] },
+    bus:   { title: "Bus", carrier: ["Operator", ""], number: ["Bus number", ""], from: ["Departure stop", ""], to: ["Arrival stop", ""], ...TIMES },
+    car:   { title: "Drive", from: ["Leaving from", ""], to: ["Going to", ""], ...TIMES },
+    boat:  { title: "Boat", carrier: ["Operator", ""], number: ["Sailing number", ""], from: ["Departure pier", ""], to: ["Arrival pier", ""], ...TIMES },
+    other: { title: "Trip", carrier: ["Operator", ""], number: ["Trip number", ""], from: ["Leaving from", ""], to: ["Going to", ""], ...TIMES },
+  };
   function modeSvg(k, size) {
     const md = MODES[k], sz = size || 18;
     const inner = md ? `<path d="${md.d}"${md.rot ? ` transform="rotate(${md.rot} 12 12)"` : ""}/>`
@@ -756,6 +789,8 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
   const DOW3 = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   const fmtLong = (t) => { const d = new Date(t); return DOW3[d.getUTCDay()] + ", " + MONTHS[d.getUTCMonth()] + " " + d.getUTCDate(); };
   const short = (t) => { const d = new Date(t); return (d.getUTCMonth() + 1) + "/" + d.getUTCDate(); };
+  const isTime = (s) => typeof s === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+  const fmtTime = (s) => { const [h, m] = s.split(":"); return `${h % 12 || 12}:${m} ${h < 12 ? "AM" : "PM"}`; };
   const isDate = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
   const isColor = (s) => typeof s === "string" && /^#[0-9a-fA-F]{6}$/.test(s);
   const placeLabel = (s) => s.city ? `${s.city}, ${s.country}` : s.country;
@@ -763,7 +798,7 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
   const now = new Date();
   const todayT = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
 
-  let parties = [];   // {id, name, color, stops:[{city, country, start, end, hotels:[booking], car:booking|null}]}; booking = {name, address, start, end, conf}
+  let parties = [];   // {id, name, color, stops:[{city, country, start, end, hotels:[booking], car:booking|null, leg}]}; booking = {name, address, start, end, conf}; leg = the trip onward, see LEGS
   let events = [];    // {id, date, label, icon, color}
   let eventsErr = false;
   let loaded = false;
@@ -894,7 +929,89 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
   }
   const PENCIL = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 
+  // ---------- details card for the markers on the board ----------
+  let tipFor = null, tipTimer = null;
+  function showTip(node, build) {
+    clearTimeout(tipTimer);
+    if (tipFor === node) return;
+    hideTip();
+    tipFor = node; node.setAttribute("aria-describedby", "tip");
+    $("tip").replaceChildren(...build()); $("tip").hidden = false; $("tip").scrollTop = 0;
+    placeTip();
+  }
+  function hideTip() {
+    clearTimeout(tipTimer);
+    if (tipFor) tipFor.removeAttribute("aria-describedby");
+    tipFor = null; $("tip").hidden = true;
+  }
+  const hideTipSoon = () => { clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, 140); };   // time to move onto the card
+  function placeTip() {
+    if (!tipFor) return;
+    const t = $("tip"), a = tipFor.getBoundingClientRect(), sc = $("scroller").getBoundingClientRect(), cx = a.left + a.width / 2;
+    const nameW = parseFloat(getComputedStyle(root).getPropertyValue("--name-w")) || 0;
+    t.style.visibility = cx < sc.left + nameW || cx > sc.right ? "hidden" : "";   // its marker is scrolled out of sight
+    t.style.left = Math.max(8, Math.min(innerWidth - t.offsetWidth - 8, cx - t.offsetWidth / 2)) + "px";
+    t.style.top = (a.bottom + 8 + t.offsetHeight <= innerHeight - 8 ? a.bottom + 8 : Math.max(8, a.top - 8 - t.offsetHeight)) + "px";
+  }
+  window.addEventListener("scroll", placeTip, { capture: true, passive: true });
+  document.addEventListener("pointerdown", (e) => { if (tipFor && !e.target.closest(".mark, .tip")) hideTip(); });
+  $("tip").addEventListener("pointerenter", () => clearTimeout(tipTimer));
+  $("tip").addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hideTipSoon(); });
+  // A round marker on the board: hover, keyboard focus or a tap shows what build() returns.
+  function addMark(layer, cls, x, y, svg, label, build) {
+    const b = el("button", "mark " + cls); b.type = "button";
+    b.style.left = x + "px"; b.style.top = y + "px"; b.innerHTML = svg; b.setAttribute("aria-label", label);
+    b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") showTip(b, build); });
+    b.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hideTipSoon(); });
+    b.addEventListener("focus", () => showTip(b, build));
+    b.addEventListener("blur", () => { if (tipFor === b) hideTip(); });
+    b.addEventListener("click", () => showTip(b, build));
+    layer.append(b);
+    return b;
+  }
+  function tipBand(svg, kind, right) {
+    const band = el("div", "tk-band"), l = el("span", "l"); l.innerHTML = svg; l.append(kind);
+    band.append(l, el("span", "r", right)); return band;
+  }
+  // rows: [[label, value, small print], [label, value, small print]] side by side, or one entry for full width
+  function tipBody(title, sub, rows) {
+    const b = el("div", "tip-b"), g = el("div", "tip-g");
+    b.append(el("div", "tip-t", title), el("div", "tip-s", sub));
+    for (const row of rows) {
+      if (!row.some(([, v, sm]) => v || sm)) continue;
+      for (const [k, v, sm] of row) {
+        const c = el("div", row.length === 1 ? "wide" : null), val = el("div", "tip-v", v || (sm ? "" : "–"));
+        if (sm) val.append(el("small", null, sm));
+        c.append(el("div", "tk-k", k), val); g.append(c);
+      }
+    }
+    if (g.children.length) b.append(g);
+    return b;
+  }
+  function hotelTip(p, s, hotels) {
+    return [tipBand(BED, hotels.length > 1 ? "Hotels" : "Hotel", p.name), ...hotels.map((h) => {
+      const d = dated(h) ? h : s, n = Math.round((toT(d.end) - toT(d.start)) / DAY);
+      return tipBody(h.name, [placeLabel(s), n && (n === 1 ? "1 night" : n + " nights")].filter(Boolean).join(" · "),
+        [[["Check-in", fmtLong(toT(d.start))], ["Check-out", fmtLong(toT(d.end))]], [["Address", h.address]]]);
+    })];
+  }
+  // The trip from stop s to the next one (none after the last stop). Dates come from the stops, times from the details.
+  function legTip(p, s, next) {
+    const k = LEGS[s.mode] || LEGS.other, l = s.leg || {}, city = (x) => x.city || x.country;
+    const when = (date, time) => time ? [fmtTime(time), date && fmtLong(toT(date))] : [date && fmtLong(toT(date))];
+    const pair = (a, b) => [a, b].map((f) => k[f] && [k[f][0], l[f]]).filter(Boolean);
+    const body = tipBody(next ? `${city(s)} → ${city(next)}` : `Leaving ${city(s)}`, [p.name, l.carrier].filter(Boolean).join(" · "), [
+      pair("from", "to"),
+      [["Departs", ...when(s.end, l.depart)], ["Arrives", ...when(next && next.start >= s.end ? next.start : "", l.arrive)]],
+      pair("gate", "via"),
+      [[next ? city(next) + " notes" : "", next && next.notes]],
+    ]);
+    if (!s.leg) body.append(el("p", "tip-n", `No ${k.title.toLowerCase()} details yet. Add them to the ${city(s)} stop, under Advanced options.`));
+    return [tipBand(modeSvg(s.mode, 14), k.title, l.number || ""), body];
+  }
+
   function render() {
+    hideTip();
     updateSub();
     renderFilters();
     renderKeyDates();
@@ -995,7 +1112,8 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
       hdr.n.append(chip, eb);
 
       const wrap = el("div", "stops-wrap"); g.appendChild(wrap);
-      const ROW_H = 32, ends = [];
+      const ROW_H = 36, BAR_H = 16, BAR_INSET = 3, ends = [], marks = el("div", "marks");
+      marks.style.setProperty("--c", p.color);
       const ordered = byStart(p.stops);
       ordered.forEach((s, idx) => {
         const r = mkRow("stop", wrap);
@@ -1008,8 +1126,8 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
         r.tr.appendChild(el("div", "lane"));
         if (dated(s)) {
           const a = toT(s.start), b = toT(s.end);
-          const x = colX(a) + 3;
-          const w = colX(b) + colByT.get(b).w - colX(a) - 6;
+          const x = colX(a) + BAR_INSET;
+          const w = colX(b) + colByT.get(b).w - colX(a) - 2 * BAR_INSET;
           const bar = el("div", s.tentative ? "bar tent" : "bar");
           bar.style.left = x + "px"; bar.style.width = w + "px";
           bar.title = `${p.name} · ${placeLabel(s)}: ${fmt(a)} – ${fmt(b)}${s.tentative ? " (tentative)" : ""}`;
@@ -1017,7 +1135,17 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
           const lbl = el("span", "bar-lbl", `${short(a)}–${short(b)}`);
           lbl.style.left = (x + w + 6) + "px";
           r.tr.appendChild(lbl);
-          ends.push({ start: s.start, x0: x, x1: x + w, y: idx * ROW_H + ROW_H / 2, mode: s.mode });
+          const y = idx * ROW_H + ROW_H / 2;
+          ends.push({ s, lbl, start: s.start, x0: x, x1: x + w, y, mode: s.mode });
+          // a bed at the start of the check-in day (kept within the bar), so on the first day it fills the bar's
+          // rounded left end; hotels starting the same day share one
+          const checkIns = new Map();
+          for (const h of s.hotels) {
+            const t = Math.min(b, Math.max(a, toT(dated(h) ? h.start : s.start)));
+            checkIns.set(t, [...(checkIns.get(t) || []), h]);
+          }
+          for (const [t, hs] of checkIns)
+            addMark(marks, "hotel", colX(t) + BAR_INSET + BAR_H / 2, y, BED, `Hotel in ${placeLabel(s)}: ${hs.map((h) => h.name).join(", ")}`, () => hotelTip(p, s, hs))._stop = s;
         }
       });
       // dotted flight paths from the end of one stop to the start of the next
@@ -1043,18 +1171,10 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
           const path = document.createElementNS(NS, "path");
           path.setAttribute("d", d);
           svg.appendChild(path);
-          const md = MODES[A.mode];
-          if (md) {
+          if (MODES[A.mode] || A.s.leg) {
             // how they travel to the next stop, drawn at the middle of the flight path
-            const mx = (xa + xb) / 2, my = (A.y + B.y) / 2, R = 10;
-            const g = document.createElementNS(NS, "g"); g.setAttribute("class", "mode");
-            const t = document.createElementNS(NS, "title"); t.textContent = md.label + " to next stop"; g.appendChild(t);
-            const c = document.createElementNS(NS, "circle");
-            c.setAttribute("cx", mx); c.setAttribute("cy", my); c.setAttribute("r", R); g.appendChild(c);
-            const ip = document.createElementNS(NS, "path"); ip.setAttribute("d", md.d);
-            const sc = 13 / 24;
-            ip.setAttribute("transform", `translate(${mx - 6.5},${my - 6.5}) scale(${sc})${md.rot ? ` rotate(${md.rot} 12 12)` : ""}`);
-            g.appendChild(ip); svg.appendChild(g);
+            addMark(marks, "mode", (xa + xb) / 2, (A.y + B.y) / 2, modeSvg(A.mode, 13),
+              `${(LEGS[A.mode] || LEGS.other).title}, ${placeLabel(A.s)} to ${placeLabel(B.s)}`, () => legTip(p, A.s, B.s));
           } else {
             for (const [cx, cy] of [[xa, A.y], [xb, B.y]]) {
               const c = document.createElementNS(NS, "circle");
@@ -1065,6 +1185,13 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
         }
         wrap.appendChild(svg);
       }
+      // the trip home has no next bar to point at, so once it has details it sits at the end of the last one
+      const last = ends[ends.length - 1];
+      if (last && last.s.leg) {
+        addMark(marks, "mode", last.x1 + 15, last.y, modeSvg(last.mode, 13), `${(LEGS[last.mode] || LEGS.other).title}, leaving ${placeLabel(last.s)}`, () => legTip(p, last.s, null));
+        last.lbl.style.left = (last.x1 + 30) + "px";
+      }
+      wrap.appendChild(marks);
     }
 
     const hc = headCountry();
@@ -1099,7 +1226,7 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
     hl.hidden = !hc;
     if (hc) { hl.style.left = hc.x + "px"; hl.style.width = hc.w + "px"; }
     const dimOn = hovered != null || userPicked;
-    document.querySelectorAll("#gantt .stop").forEach((r) => r.classList.toggle("dim", dimOn && !!r._stop && dated(r._stop) && !present(r._stop, day)));
+    document.querySelectorAll("#gantt .stop, #gantt .mark.hotel").forEach((r) => r.classList.toggle("dim", dimOn && !!r._stop && dated(r._stop) && !present(r._stop, day)));
 
     // who's where (for the pinned day only), grouped by country
     if (!force && pinned === lastPanelDay) return;
@@ -1192,7 +1319,7 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
   });
   gantt.addEventListener("pointerleave", () => { if (hovered != null) { hovered = null; applyFocus(); } });
   gantt.addEventListener("click", (e) => {
-    if (e.target.closest(".name")) return;
+    if (e.target.closest(".name, .mark")) return;
     const d = dayFromEvent(e);
     if (d != null) { userPicked = !(userPicked && pinned === d); pinned = d; hovered = null; applyFocus(); }
   });
@@ -1272,7 +1399,36 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
     hotel: { title: "Hotel", name: "Hotel name", namePh: "e.g. The Siam", start: "Check-in", end: "Check-out", address: "Address", addressPh: "Street or area" },
     car: { title: "Car rental", name: "Rental company", namePh: "e.g. Hertz", start: "Pick-up", end: "Drop-off", address: "Pick-up location", addressPh: "e.g. Airport" },
   };
-  const isBlank = (bk) => [...bk.querySelectorAll("input")].every((x) => !x.value.trim());
+  const isBlank = (bk) => [...bk.querySelectorAll(".field:not([hidden]) > input")].every((x) => !x.value.trim());
+  // The trip onward: one set of fields, relabelled for the chosen way of travelling.
+  function addLeg(row, l) {
+    const i = ++stopSeq, box = row.querySelector(".leg");
+    box.innerHTML = `<div class="bk-h"><span class="bk-t"></span><button type="button" class="btn ghost bk-rm">Remove</button></div>` +
+      Object.keys(LEG_MAX).map((f) => `<div class="field"><label for="l${f}${i}"></label><input type="${TIMES[f] ? "time" : "text"}" id="l${f}${i}" data-f="${f}" maxlength="${LEG_MAX[f]}" autocomplete="off"></div>`).join("");
+    box.querySelectorAll("input").forEach((x) => { x.value = l[x.dataset.f] || ""; });
+    box.querySelector(".bk-rm").addEventListener("click", () => {
+      box.querySelectorAll("input").forEach((x) => { x.value = ""; });
+      syncBookings(row); box.querySelector(".field:not([hidden]) > input").focus();
+    });
+    paintLeg(row);
+  }
+  function paintLeg(row) {
+    const k = LEGS[row.dataset.mode] || LEGS.other, box = row.querySelector(".leg");
+    box.querySelector(".bk-t").textContent = k.title + " to your next stop or home";
+    box.querySelectorAll("input").forEach((x) => {
+      const d = k[x.dataset.f]; x.parentNode.hidden = !d;
+      if (d) { x.previousElementSibling.textContent = d[0]; x.placeholder = d[1]; }
+    });
+  }
+  // Returns {leg}, or {err, at} like readBookings.
+  function readLeg(row) {
+    const box = row.querySelector(".leg"), leg = {};
+    for (const x of box.querySelectorAll(".field:not([hidden]) > input")) {
+      if (x.validity.badInput) return { err: "Finish the time, including AM or PM, or clear it.", at: x };
+      if (x.value.trim()) leg[x.dataset.f] = x.value.trim();
+    }
+    return { leg: Object.keys(leg).length ? leg : null };
+  }
   function addBooking(row, kind, b) {
     const i = ++stopSeq, k = BOOKINGS[kind], bk = el("div", "booking");
     bk.dataset.kind = kind;
@@ -1308,9 +1464,11 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
       bk.querySelector(".bk-rm").hidden = hotels.length === 1 && isBlank(bk);
     });
     car.querySelector(".bk-rm").hidden = isBlank(car);
-    const nh = hotels.filter((bk) => !isBlank(bk)).length;
+    const nh = hotels.filter((bk) => !isBlank(bk)).length, leg = row.querySelector(".leg"), hasLeg = !isBlank(leg);
+    const legName = (LEGS[row.dataset.mode] || LEGS.other).title;
+    leg.querySelector(".bk-rm").hidden = !hasLeg;
     row.querySelector(".adv-sum").textContent =
-      [nh && (nh === 1 ? "1 hotel" : nh + " hotels"), !isBlank(car) && "Car rental"].filter(Boolean).join(", ") || "Hotel, car rental";
+      [hasLeg && legName, nh && (nh === 1 ? "1 hotel" : nh + " hotels"), !isBlank(car) && "Car rental"].filter(Boolean).join(", ") || `Add ${legName.toLowerCase()} details, hotel or car rental`;
   }
   // Returns {hotels, car}, or {err, at} with the message and the field to fix.
   function readBookings(row, where, start, end) {
@@ -1342,8 +1500,8 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
       `<div class="field f-det"><label for="sd${i}">Flights and notes (optional)</label><textarea id="sd${i}" class="s-notes" rows="2" maxlength="${NOTES_MAX}" placeholder="e.g. Landing Mar 1 at 7:50am on SQ724" aria-describedby="sdh${i}"></textarea><span class="help" id="sdh${i}">Everyone who can open this board sees this. Leave out booking codes.</span></div>` +
       `<label class="f-tent" for="st${i}"><input type="checkbox" id="st${i}" class="s-tent"><span class="sw" aria-hidden="true"></span><span class="t">Tentative<small>Not booked yet. Shows as striped on the board.</small></span></label>` +
       `<details class="f-adv"><summary>Advanced options<small class="adv-sum"></small></summary>` +
-        `<span class="help">All optional. Leave the dates blank if a booking covers the whole stop. Anyone who can open this board can see these details.</span>` +
-        `<div class="bookings hotels"></div><button type="button" class="btn ghost add-hotel">+ Add another hotel</button>` +
+        `<span class="help">All optional. Leave hotel and car dates blank if they cover the whole stop. Anyone who can open this board can see these details.</span>` +
+        `<div class="leg"></div><div class="bookings hotels"></div><button type="button" class="btn ghost add-hotel">+ Add another hotel</button>` +
         `<div class="bookings cars"></div></details>` +
       `<button type="button" class="rm" aria-label="Remove stop">×</button>`;
     row.querySelector(`#sp${i}`).value = s.country || "";
@@ -1361,6 +1519,7 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
       b.addEventListener("click", () => {
         row.dataset.mode = k;
         mbox.querySelectorAll(".mbtn").forEach((x) => x.setAttribute("aria-checked", String(x.dataset.mode === k)));
+        paintLeg(row); syncBookings(row);
       });
       mbox.append(b);
     }
@@ -1368,6 +1527,7 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
     pairDates(row.querySelector(`#ss${i}`), row.querySelector(`#se${i}`), s);
     (s.hotels && s.hotels.length ? byStart(s.hotels) : [{}]).forEach((h) => addBooking(row, "hotel", h));
     addBooking(row, "car", s.car || {});
+    addLeg(row, s.leg || {});
     syncBookings(row);
     const adv = row.querySelector(".f-adv");
     for (const ev of ["input", "change"]) adv.addEventListener(ev, () => syncBookings(row));
@@ -1402,7 +1562,6 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
     editingId = p ? p.id : null;
     $("formTitle").textContent = p ? "Edit " + p.name : "Add your travel";
     $("fName").value = p ? p.name : "";
-    $("nameField").hidden = !!p;
     $("colorField").hidden = !!p;
     const used = new Set(parties.map((x) => x.color));
     formColor = p ? p.color : (COLORS.find((c) => !used.has(c)) || COLORS[0]);
@@ -1426,11 +1585,11 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
   $("form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const existing = editingId ? parties.find((x) => x.id === editingId) : null;
-    const name = existing ? existing.name : $("fName").value.trim();
+    const name = $("fName").value.trim();
     const color = existing ? existing.color : formColor;
     if (!name) return $("fErr").textContent = "Add a name so people know who's who.";
-    const dup = !existing && parties.find((x) => x.name.toLowerCase() === name.toLowerCase());
-    if (dup) return $("fErr").textContent = `${dup.name} is already on the board. Pick them from the Party list to update their trip.`;
+    const dup = parties.find((x) => x !== existing && x.name.toLowerCase() === name.toLowerCase());
+    if (dup) return $("fErr").textContent = existing ? `${dup.name} is already on the board. Use a different name.` : `${dup.name} is already on the board. Pick them from the Party list to update their trip.`;
     const stops = [];
     for (const row of $("stops").querySelectorAll(".stop-edit")) {
       const city = row.querySelector('input[type="text"]').value.trim();
@@ -1439,19 +1598,20 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
       const tentative = row.querySelector(".s-tent").checked;
       const [st, en] = row.querySelectorAll('input[type="date"]');
       const start = st.value, end = en.value;
-      const noBookings = [...row.querySelectorAll(".booking")].every(isBlank);
+      const noBookings = [...row.querySelectorAll(".booking, .leg")].every(isBlank);
       const notes = row.querySelector(".s-notes").value.trim().slice(0, NOTES_MAX);
       if (!city && !country && !start && !end && !notes && noBookings) continue;
       const where = city || country || "this stop";
       if (!country) return $("fErr").textContent = `Add a country or state for ${where}.`;
       if ((start && !end) || (!start && end)) return $("fErr").textContent = `Add both dates for ${where}, or leave both blank.`;
       if (start && end < start) return $("fErr").textContent = `The dates for ${where} end before they start.`;
-      const bk = readBookings(row, where, start, end);
+      const lg = readLeg(row), bk = lg.err ? lg : readBookings(row, where, start, end);
       if (bk.err) { row.querySelector(".f-adv").open = true; bk.at.focus(); return $("fErr").textContent = bk.err; }
       const stop = { city, country, start, end, mode };
       if (tentative) stop.tentative = true;
       if (bk.hotels.length) stop.hotels = bk.hotels;
       if (bk.car) stop.car = bk.car;
+      if (lg.leg) stop.leg = lg.leg;
       if (notes) stop.notes = notes;
       stops.push(stop);
     }
@@ -1528,7 +1688,8 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
 
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    if (!$("evScrim").hidden) closeEvForm();
+    if (tipFor) hideTip();
+    else if (!$("evScrim").hidden) closeEvForm();
     else if (!$("scrim").hidden) closeForm();
     else if (!$("kdPanel").hidden) setPanel(false);
   });
@@ -1562,6 +1723,14 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
       const ok = isDate(b.start) && isDate(b.end) && b.end >= b.start;
       return { name: str(b.name, 80), address: str(b.address, 120), start: ok ? b.start : "", end: ok ? b.end : "", conf: str(b.conf, 40) };
     }
+    function parseLeg(l) {
+      const out = {};
+      for (const f of Object.keys(LEG_MAX)) {
+        const v = l && typeof l[f] === "string" ? l[f].trim().slice(0, LEG_MAX[f]) : "";
+        if (v && (!TIMES[f] || isTime(v))) out[f] = v;
+      }
+      return Object.keys(out).length ? out : null;
+    }
     function parseStop(s) {
       if (!s) return null;
       const country = typeof s.country === "string" && s.country.trim() ? s.country.trim() : typeof s.place === "string" ? s.place.trim() : "";
@@ -1570,7 +1739,7 @@ input[type="text"], input[type="date"], input[type="password"], select { font: i
       const ok = isDate(s.start) && isDate(s.end) && s.end >= s.start;
       const mode = MODES[s.mode] || s.mode === "other" ? s.mode : DEFAULT_MODE;
       return { city, country: country.slice(0, 40), start: ok ? s.start : "", end: ok ? s.end : "", mode, tentative: s.tentative === true,
-               hotels: (Array.isArray(s.hotels) ? s.hotels : []).map(parseBooking).filter(Boolean), car: parseBooking(s.car),
+               hotels: (Array.isArray(s.hotels) ? s.hotels : []).map(parseBooking).filter(Boolean), car: parseBooking(s.car), leg: parseLeg(s.leg),
                notes: typeof s.notes === "string" ? s.notes.trim().slice(0, NOTES_MAX) : "" };
     }
     // ---------- projects ----------
